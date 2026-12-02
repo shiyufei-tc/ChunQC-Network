@@ -9,4 +9,5 @@ add_library(appwork STATIC ${app_SRC})
 target_include_directories(appwork PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 add_executable(run "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+
 target_link_libraries(run PRIVATE appwork)
