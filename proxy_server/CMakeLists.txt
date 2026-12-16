@@ -1,37 +1,51 @@
 cmake_minimum_required(VERSION 3.25)
+
 project(proxy_server LANGUAGES CXX)
+
+# C++ 标准配置
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-file(GLOB_RECURSE app_SRC CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/app/*.cpp")
-add_library(app STATIC ${app_SRC})
-target_include_directories(app PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+# 第三方依赖
+find_package(spdlog REQUIRED)
 
-file(GLOB_RECURSE inbound_SRC CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/inbound/*.cpp")
-add_library(inbound STATIC ${inbound_SRC})
-target_include_directories(inbound PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+# 项目模块
+set(MODULES
+    app
+    inbound
+    outbound
+    relay
+    session
+    server
+    logger
+)
 
-file(GLOB_RECURSE outbound_SRC CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/outbound/*.cpp")
-add_library(outbound STATIC ${outbound_SRC})
-target_include_directories(outbound PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+# 批量创建静态库
+foreach(MODULE IN LISTS MODULES)
 
-file(GLOB_RECURSE relay_SRC CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/relay/*.cpp")
-add_library(relay STATIC ${relay_SRC})
-target_include_directories(relay PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+    file(GLOB_RECURSE MODULE_SRC CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/${MODULE}/*.cpp"
+    )
 
-file(GLOB_RECURSE session_SRC CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/session/*.cpp")
-add_library(session STATIC ${session_SRC})
-target_include_directories(session PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+    add_library(${MODULE} STATIC ${MODULE_SRC})
 
-add_executable(run "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+    target_include_directories(${MODULE} PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    )
 
-target_link_libraries(run PRIVATE app)
-target_link_libraries(run PRIVATE inbound)
-target_link_libraries(run PRIVATE outbound)
-target_link_libraries(run PRIVATE relay)
-target_link_libraries(run PRIVATE session)
+endforeach()
+
+# 模块的第三方依赖
+target_link_libraries(logger PRIVATE
+    spdlog::spdlog
+)
+
+# 主程序
+add_executable(run src/main.cpp)
+
+# 链接项目模块
+target_link_libraries(run PRIVATE
+    ${MODULES}
+)
+
