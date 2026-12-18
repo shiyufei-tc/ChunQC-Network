@@ -26,8 +26,8 @@ void Init_Logger() {
       "logs/proxy.log", 10 * 1024 * 1024, 5);
 
   // 配置Sink
-  console_sink->set_level(spdlog::level::info);
-  file_sink->set_level(spdlog::level::debug);
+  console_sink->set_level(spdlog::level::trace);
+  file_sink->set_level(spdlog::level::trace);
   spdlog::sinks_init_list sinks{console_sink, file_sink};
 
   // 创建各模块logger
@@ -46,7 +46,7 @@ void Init_Logger() {
   spdlog::register_logger(app_log);
 
   // 配置spdlog
-  spdlog::set_level(spdlog::level::debug);
+  spdlog::set_level(spdlog::level::info);
   spdlog::set_pattern("[%Y-%m-%d %H:%M:%S.%e] "
                       "[%n] [%^%l%$] [thread:%t] %v");
 
