@@ -1,19 +1,19 @@
 #pragma once
 
-#include<memory>
-#include<spdlog/spdlog.h>
+#include <memory>
+#include <spdlog/spdlog.h>
 
-namespace proxy::logger{
+namespace proxy::logger {
 
-    extern std::shared_ptr<spdlog::logger> server_log;
-    extern std::shared_ptr<spdlog::logger> listener_log;
-    extern std::shared_ptr<spdlog::logger> connector_log;
-    extern std::shared_ptr<spdlog::logger> relay_log;
-    extern std::shared_ptr<spdlog::logger> session_log;
-    extern std::shared_ptr<spdlog::logger> app_log;
+extern std::shared_ptr<spdlog::logger> logger_log;
+extern std::shared_ptr<spdlog::logger> server_log;
+extern std::shared_ptr<spdlog::logger> listener_log;
+extern std::shared_ptr<spdlog::logger> connector_log;
+extern std::shared_ptr<spdlog::logger> relay_log;
+extern std::shared_ptr<spdlog::logger> session_log;
+extern std::shared_ptr<spdlog::logger> app_log;
 
-    void Init_Logger();
-    void Shutdown_Logger();
+void Init_Logger();
+void Shutdown_Logger();
 
-
-}
+} // namespace proxy::logger
