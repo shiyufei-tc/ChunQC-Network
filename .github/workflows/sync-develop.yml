@@ -1,0 +1,87 @@
+name: Sync develop after release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      release_pr:
+        description: Merged develop to main PR number to retry
+        required: true
+        type: number
+
+permissions: {}
+
+jobs:
+  sync:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.merged == true &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.head.ref == 'develop')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency: sync-develop-after-release
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Fast-forward develop through a sync PR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_PR: ${{ github.event.pull_request.number || inputs.release_pr }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          fail() { echo "::error::$1"; exit 1; }
+          tip() { gh api "$repo/git/ref/heads/$1" --jq '.object.sha'; }
+
+          # Only follow a merged release from this repository, including on retries.
+          [[ "$RELEASE_PR" =~ ^[0-9]+$ ]] || fail "Invalid PR number."
+          release=$(gh api "$repo/pulls/$RELEASE_PR")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .merged and .base.ref == "main" and .head.ref == "develop" and
+            .head.repo.full_name == $repo
+          ' <<<"$release" >/dev/null || fail "Not a merged develop to main PR."
+          target=$(jq -er '.merge_commit_sha' <<<"$release")
+          source=$(jq -er '.head.sha' <<<"$release")
+          [[ "$(tip main)" == "$target" ]] || fail "main has moved since this release."
+          current=$(tip develop)
+          if [[ "$current" == "$target" ]]; then
+            echo "Already aligned at $target."
+            exit 0
+          fi
+          [[ "$current" == "$source" ]] || fail "develop moved after release. No changes made."
+          parent=$(gh api "$repo/git/commits/$target" --jq '.parents[1].sha')
+          [[ "$parent" == "$source" ]] || fail "Expected a merge commit with develop as second parent."
+
+          # Keep develop protected. Never approve a review or merge a second time.
+          title="chore: sync develop after release #$RELEASE_PR"
+          pr=$(gh api "$repo/pulls?state=open&base=develop&head=$GITHUB_REPOSITORY_OWNER:main" --jq '.[0] // empty')
+          if [[ -z "$pr" ]]; then
+            pr=$(gh api "$repo/pulls" --method POST -f head=main -f base=develop \
+              -f title="$title" -f body="Fast-forward only to $target. No manual merge needed.")
+          fi
+          jq -e --arg target "$target" --arg source "$source" --arg title "$title" '
+            .user.login == "github-actions[bot]" and .title == $title and
+            .head.sha == $target and .base.sha == $source and .draft == false
+          ' <<<"$pr" >/dev/null || fail "Unexpected sync PR. Check the open PRs."
+          jq -r '.html_url' <<<"$pr"
+
+          # GitHub may need a moment to evaluate the newly opened PR.
+          for delay in 1 3 6; do
+            sleep "$delay"
+            [[ "$(tip main)" == "$target" ]] || fail "main moved. Stopping."
+            current=$(tip develop)
+            [[ "$current" == "$target" ]] && break
+            [[ "$current" == "$source" ]] || fail "develop moved. Stopping."
+            if gh api "$repo/git/refs/heads/develop" --method PATCH \
+              -f sha="$target" -F force=false --silent; then
+              break
+            fi
+          done
+          [[ "$(tip develop)" == "$target" && "$(tip main)" == "$target" ]] ||
+            fail "Could not fast-forward. Check branch rules and the sync PR."
+          echo "main and develop both point to $target." | tee -a "$GITHUB_STEP_SUMMARY"
