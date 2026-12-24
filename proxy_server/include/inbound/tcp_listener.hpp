@@ -1,1 +1,24 @@
 #pragma once
+#include <boost/asio.hpp>
+#include <cstdint>
+
+namespace proxy::inbound {
+
+namespace asio = boost::asio;
+namespace ip = boost::asio::ip;
+using tcp = ip::tcp;
+
+class Listener {
+private:
+  tcp::endpoint endpoint_;
+  tcp::acceptor acceptor_;
+
+private:
+  
+public:
+  explicit Listener(asio::io_context &io_ctx, uint16_t port)
+      : endpoint_(tcp::v4(), port), acceptor_(io_ctx, endpoint_) {}
+  void Run();
+};
+
+} // namespace proxy::inbound
