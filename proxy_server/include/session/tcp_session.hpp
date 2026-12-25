@@ -4,6 +4,7 @@
 
 namespace proxy::session {
 
+namespace asio = boost::asio;
 namespace ip = boost::asio::ip;
 using tcp = ip::tcp;
 
@@ -11,8 +12,12 @@ class Session : std::enable_shared_from_this<Session> {
 private:
   tcp::socket socket_;
 
+private:
+  asio::awaitable<void> Run();
+
 public:
   Session(tcp::socket &&socket) : socket_(std::move(socket)) {}
+  void Start();
 };
 
 } // namespace proxy::session
