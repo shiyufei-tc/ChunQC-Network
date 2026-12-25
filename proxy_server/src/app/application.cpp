@@ -9,9 +9,9 @@ using namespace proxy::logger;
 void Application::Init_All(int argc, char **argv) {
 
   Init_Logger();
-  app_log->info("Logger initialized");
+  app_log->debug("Logger initialized");
   spdlog::cfg::load_argv_levels(argc, argv);
-  app_log->info(
+  app_log->debug(
       "Log level has been set according to the command-line configuration");
 
   //补齐
@@ -24,7 +24,7 @@ void Application::Close_All(){
   server_->Reset();
   app_log->info("Server closed successfully");
 
-  app_log->info("Log closing");
+  app_log->debug("Log closing");
   Shutdown_Logger();
 }
 

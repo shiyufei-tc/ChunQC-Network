@@ -14,6 +14,8 @@ private:
   Listener listener_;
 
 private:
+  void Start();
+
 public:
   explicit Server(uint16_t port) : listener_(io_ctx_, port) {}
   void Run();
