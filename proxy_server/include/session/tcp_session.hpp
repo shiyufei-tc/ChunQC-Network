@@ -14,9 +14,10 @@ private:
 
 private:
   asio::awaitable<void> Run();
+  void configure();
 
 public:
-  Session(tcp::socket &&socket) : socket_(std::move(socket)) {}
+  Session(tcp::socket &&socket) : socket_(std::move(socket)) {configure();}
   void Start();
 };
 
