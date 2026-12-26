@@ -1,17 +1,11 @@
-#include"inbound/tcp_listener.hpp"
-#include"logger/logger.hpp"
+#include "inbound/tcp_listener.hpp"
+#include "logger/logger.hpp"
 
-namespace proxy::inbound{
-  using namespace proxy::logger;
+namespace proxy::inbound {
+using namespace proxy::logger;
 
+asio::awaitable<void> Listener::Accept_Loop() {}
 
-  asio::awaitable<void> Listener::Accept_Loop(){
+void Listener::Run() {}
 
-  }
-
-  void Listener::Run(){
-
-
-  }
-
-}
+} // namespace proxy::inbound

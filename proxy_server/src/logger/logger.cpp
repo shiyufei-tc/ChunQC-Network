@@ -32,7 +32,7 @@ void Init_Logger() {
   spdlog::sinks_init_list sinks{console_sink, file_sink};
 
   // 创建各模块logger
-  logger_log=std::make_shared<spdlog::logger>("logger",sinks);
+  logger_log = std::make_shared<spdlog::logger>("logger", sinks);
   server_log = std::make_shared<spdlog::logger>("server", sinks);
   listener_log = std::make_shared<spdlog::logger>("inbound", sinks);
   connector_log = std::make_shared<spdlog::logger>("outbound", sinks);
