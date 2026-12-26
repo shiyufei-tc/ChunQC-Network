@@ -11,7 +11,18 @@ namespace proxy::server{
     server_log->info("Server Starting");
     auto guard=asio::make_work_guard(io_ctx_);
 
+    std::vector<std::thread> threads;
 
+    for(int i=0;i<4;++i)
+    {
+      threads.emplace_back([this](){
+        io_ctx_.run();
+      });
+    }
+
+    for(auto &thread:threads){
+      thread.join();
+    }
   }
 
   void Server::Run(){
