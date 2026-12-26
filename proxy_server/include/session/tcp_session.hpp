@@ -8,7 +8,7 @@ namespace asio = boost::asio;
 namespace ip = boost::asio::ip;
 using tcp = ip::tcp;
 
-class Session : std::enable_shared_from_this<Session> {
+class Session :public std::enable_shared_from_this<Session> {
 private:
   tcp::socket socket_;
 
