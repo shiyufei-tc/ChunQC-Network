@@ -1,7 +1,7 @@
 #include "app/application.hpp"
 #include "logger/logger.hpp"
+#include <cstdint>
 #include <spdlog/cfg/argv.h>
-#include<cstdint>
 
 namespace proxy::app {
 using namespace proxy::logger;
@@ -14,12 +14,12 @@ void Application::Init_All(int argc, char **argv) {
   app_log->debug(
       "Log level has been set according to the command-line configuration");
 
-  //补齐
+  // 补齐
   uint16_t port;
   server_.emplace(port);
 }
 
-void Application::Close_All(){
+void Application::Close_All() {
 
   server_->Reset();
   app_log->info("Server closed successfully");
@@ -28,10 +28,9 @@ void Application::Close_All(){
   Shutdown_Logger();
 }
 
-void Application::Run(int argc, char **argv)
-{
-  Init_All(argc, argv); 
+void Application::Run(int argc, char **argv) {
+  Init_All(argc, argv);
   server_->Run();
 }
-void Application::Close(){Close_All();}
+void Application::Close() { Close_All(); }
 } // namespace proxy::app
