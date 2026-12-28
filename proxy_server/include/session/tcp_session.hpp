@@ -2,6 +2,7 @@
 #include <array>
 #include <boost/asio.hpp>
 #include <memory>
+#include<string_view>
 
 namespace proxy::session {
 
@@ -14,14 +15,17 @@ private:
   tcp::socket client_socket_;
   std::array<char, 8192> client_buf_{};
 
+  tcp::socket server_socket_;
+
 private:
   asio::awaitable<void> Run();
-  void configure();
+  void configure(tcp::socket &socket,std::string_view socket_name);
 
 public:
   Session(tcp::socket &&client_socket)
-      : client_socket_(std::move(client_socket)) {
-    configure();
+      : client_socket_(std::move(client_socket)),
+        server_socket_(client_socket_.get_executor()) {
+    configure(client_socket_,"client_socket_");
   }
   void Start();
 };

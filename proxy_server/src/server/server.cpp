@@ -1,7 +1,5 @@
 #include "server/server.hpp"
 #include "logger/logger.hpp"
-#include <thread>
-#include <vector>
 
 namespace proxy::server {
 
@@ -9,17 +7,15 @@ using namespace proxy::logger;
 
 void Server::Start() {
   server_log->info("Server Starting");
-  auto guard = asio::make_work_guard(io_ctx_);
 
-  std::vector<std::thread> threads;
-
+  /*
   for (int i = 0; i < 4; ++i) {
-    threads.emplace_back([this]() { io_ctx_.run(); });
+    threads_.emplace_back([this]() { io_ctx_.run(); });
   }
+  */
 
-  for (auto &thread : threads) {
-    thread.join();
-  }
+  io_ctx_.run();
+
 }
 
 void Server::Run() {
@@ -27,6 +23,10 @@ void Server::Run() {
   Start();
 }
 
-void Server::Reset() { server_log->info("Server closing"); }
+void Server::Reset() {
+  server_log->info("Server closing"); 
+  guard_.reset();
+  io_ctx_.stop();
+}
 
 } // namespace proxy::server
