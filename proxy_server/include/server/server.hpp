@@ -2,6 +2,8 @@
 #include "inbound/tcp_listener.hpp"
 #include <boost/asio.hpp>
 #include <cstdint>
+#include <thread>
+#include <vector>
 
 namespace proxy::server {
 
@@ -12,12 +14,14 @@ class Server {
 private:
   asio::io_context io_ctx_;
   Listener listener_;
+  std::vector<std::jthread> threads_;
+  asio::executor_work_guard<asio::io_context::executor_type> guard_;
 
 private:
   void Start();
 
 public:
-  explicit Server(uint16_t port) : listener_(io_ctx_, port) {}
+  explicit Server(uint16_t port) : listener_(io_ctx_, port),guard_(asio::make_work_guard(io_ctx_)) {}
   void Run();
   void Reset();
 };
