@@ -4,7 +4,14 @@
 namespace proxy::session {
 using namespace proxy::logger;
 
+asio::awaitable<void> Session::Run(){
+  co_await Connect();
+  co_await Relay();
+}
+
 void Session::Start() {}
+
+
 
 void Session::configure(tcp::socket &socket, std::string_view socket_name) {
   socket.set_option(tcp::no_delay(true));

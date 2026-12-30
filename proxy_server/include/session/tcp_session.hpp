@@ -18,6 +18,8 @@ private:
   tcp::socket server_socket_;
 
 private:
+  asio::awaitable<void> Connect();
+  asio::awaitable<void> Relay();
   asio::awaitable<void> Run();
   void configure(tcp::socket &socket,std::string_view socket_name);
 
