@@ -37,7 +37,6 @@ asio::awaitable<void> Listener::Accept_Loop() {
 void Listener::Run() {
   asio::co_spawn(acceptor_.get_executor(), Accept_Loop(),
                  [](std::exception_ptr ep) {
-
                    if (!ep)
                      return;
 
