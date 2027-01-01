@@ -12,18 +12,8 @@ asio::awaitable<void> Session::Run() {
 
 void Session::Start() {
   asio::co_spawn(strand_, Run(),
-                 [self = shared_from_this()](std::exception_ptr ep) {
-                   if (!ep) {
-                     return;
-                   }
-
-                   try {
-                     std::rethrow_exception(ep);
-                   } catch (std::exception &e) {
-                     session_log->error("");
-                   } catch (...) {
-                     session_log->error("");
-                   }
+                 [self = shared_from_this(),logger=session_log](std::exception_ptr ep) {
+                   Log_Exception(logger,ep);
                  });
 }
 

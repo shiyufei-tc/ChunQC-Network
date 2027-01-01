@@ -15,5 +15,6 @@ extern std::shared_ptr<spdlog::logger> app_log;
 
 void Init_Logger();
 void Shutdown_Logger();
+void Log_Exception(const std::shared_ptr<spdlog::logger> &logger,std::exception_ptr ep);
 
 } // namespace proxy::logger
