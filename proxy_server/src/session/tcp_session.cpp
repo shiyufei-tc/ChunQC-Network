@@ -6,7 +6,8 @@ namespace proxy::session {
 using namespace proxy::logger;
 
 asio::awaitable<void> Session::Run() {
-  co_await Connect();
+  tcp::endpoint endpoint;
+  co_await connector_.Connect(endpoint);
   co_await Relay();
   co_return;
 }
