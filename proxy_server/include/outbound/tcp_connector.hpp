@@ -7,14 +7,15 @@ namespace asio = boost::asio;
 namespace ip = asio::ip;
 using tcp = ip::tcp;
 
-class Connecter {
+class Connector {
 private:
   tcp::socket &server_socket_;
 
-private:
 public:
-  explicit Connecter(tcp::socket &server_socket)
+  explicit Connector(tcp::socket &server_socket)
       : server_socket_(server_socket) {}
+
+  asio::awaitable<void> Connect(tcp::endpoint endpoint);
 };
 
 } // namespace proxy::outbound
