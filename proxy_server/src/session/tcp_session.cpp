@@ -12,7 +12,7 @@ asio::awaitable<void> Session::Run() {
   co_return;
 }
 
-void Session::Start() {
+void Session::Start(std::stop_token token) {
   asio::co_spawn(strand_, Run(),
                  [self = shared_from_this(),logger=session_log](std::exception_ptr ep) {
                    Log_Exception(logger,ep);

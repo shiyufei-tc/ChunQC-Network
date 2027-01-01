@@ -11,12 +11,17 @@ using namespace proxy::session;
 asio::awaitable<void> Listener::Accept_Loop() {
   listener_log->info("Listen Starting");
 
-  while (true) {
+  while (!drain_.stop_requested()) {
     try {
       auto socket = co_await acceptor_.async_accept(asio::use_awaitable);
       listener_log->debug("接收了一个socket");
 
-      std::make_shared<Session>(std::move(socket))->Start();
+      if(drain_.stop_requested())
+        co_return;
+
+      auto session = std::make_shared<Session>(std::move(socket));
+      session->Start(drain_.get_token());
+
     } catch (boost::system::system_error &e) {
 
       if (e.code() == asio::error::operation_aborted) {
@@ -41,6 +46,18 @@ void Listener::Run() {
                  [logger = listener_log](std::exception_ptr ep) {
                    Log_Exception(logger, ep);
                  });
+}
+
+void Listener::Stop() {
+
+  if (drain_.stop_requested())
+    return;
+
+  boost::system::error_code ec;
+  if (acceptor_.close(ec))
+    listener_log->warn("Close listener failed {}",ec.message());
+
+  drain_.request_stop();
 }
 
 } // namespace proxy::inbound

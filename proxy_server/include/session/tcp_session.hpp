@@ -5,6 +5,7 @@
 #include <boost/asio.hpp>
 #include <memory>
 #include <string_view>
+#include<stop_token>
 
 namespace proxy::session {
 
@@ -37,7 +38,7 @@ public:
         connector_(server_socket_) {
     configure(client_socket_, "client_socket_");
   }
-  void Start();
+  void Start(std::stop_token token);
 };
 
 } // namespace proxy::session
