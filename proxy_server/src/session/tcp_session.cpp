@@ -8,6 +8,7 @@ using namespace proxy::logger;
 asio::awaitable<void> Session::Run() {
   co_await Connect();
   co_await Relay();
+  co_return;
 }
 
 void Session::Start() {
