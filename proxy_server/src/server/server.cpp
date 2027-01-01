@@ -19,13 +19,20 @@ void Server::Start() {
 }
 
 void Server::Run() {
+  signals_.async_wait([this](boost::system::error_code ec,int sig){
+    if(ec)
+      return;
+
+    server_log->info("receive closing signal {}",sig);
+    listener_.Stop();
+
+  });
   listener_.Run();
   Start();
 }
 
 void Server::Reset() {
   server_log->info("Server closing"); 
-  guard_.reset();
   io_ctx_.stop();
   server_log->info("Server close Successfully");
 }
