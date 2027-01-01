@@ -36,17 +36,8 @@ asio::awaitable<void> Listener::Accept_Loop() {
 
 void Listener::Run() {
   asio::co_spawn(acceptor_.get_executor(), Accept_Loop(),
-                 [](std::exception_ptr ep) {
-                   if (!ep)
-                     return;
-
-                   try {
-                     std::rethrow_exception(ep);
-                   } catch (std::exception &e) {
-                     listener_log->error("Accept Error:{}", e.what());
-                   } catch (...) {
-                     listener_log->error("Accept Unknow Error");
-                   }
+                 [logger = listener_log](std::exception_ptr ep) {
+                   Log_Exception(logger, ep);
                  });
 }
 

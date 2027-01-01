@@ -1,5 +1,4 @@
 #pragma once
-#include <array>
 #include <boost/asio.hpp>
 #include <memory>
 #include <string_view>
@@ -13,8 +12,6 @@ using tcp = ip::tcp;
 class Session : public std::enable_shared_from_this<Session> {
 private:
   tcp::socket client_socket_;
-  std::array<char, 8192> client_buf_{};
-
   tcp::socket server_socket_;
 
   asio::strand<asio::any_io_executor> strand_;

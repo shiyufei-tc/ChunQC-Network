@@ -3,9 +3,12 @@
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
+#include <boost/system/system_error.hpp>
 #include <chrono>
+#include <exception>
 #include <filesystem>
 #include <memory>
+#include <system_error>
 
 namespace proxy::logger {
 std::shared_ptr<spdlog::logger> logger_log;
@@ -75,6 +78,26 @@ void Shutdown_Logger() {
   session_log.reset();
   app_log.reset();
   logger_log->debug("各个Logger释放成功");
+}
+
+void Log_Exception(const std::shared_ptr<spdlog::logger> &logger,
+                   std::exception_ptr ep) {
+  if (!ep)
+    return;
+
+  try {
+    std::rethrow_exception(ep);
+  } catch (boost::system::system_error &e) {
+    logger->error("Boost System Error [category={}, code={}] {}",
+                  e.code().category().name(), e.code().value(), e.what());
+  } catch (std::system_error &e) {
+    logger->error("System Error [category={}, code={}] {}",
+                  e.code().category().name(), e.code().value(), e.what());
+  } catch (std::exception &e) {
+    logger->error("Exception {}", e.what());
+  } catch (...) {
+    logger->error("Unknow Exception");
+  }
 }
 
 } // namespace proxy::logger
