@@ -32,6 +32,8 @@ asio::awaitable<void> Listener::Accept_Loop() {
       throw;
     }
   }
+
+  co_return;
 }
 
 void Listener::Run() {

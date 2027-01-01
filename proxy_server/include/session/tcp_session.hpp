@@ -23,7 +23,7 @@ private:
   void configure(tcp::socket &socket, std::string_view socket_name);
 
 public:
-  Session(tcp::socket &&client_socket)
+  explicit Session(tcp::socket &&client_socket)
       : client_socket_(std::move(client_socket)),
         server_socket_(client_socket_.get_executor()),
         strand_(asio::make_strand(client_socket_.get_executor())) {
