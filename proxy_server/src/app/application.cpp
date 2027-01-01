@@ -22,7 +22,6 @@ void Application::Init_All(int argc, char **argv) {
 void Application::Close_All() {
 
   server_->Reset();
-  app_log->info("Server closed successfully");
 
   app_log->debug("Log closing");
   Shutdown_Logger();

@@ -27,6 +27,7 @@ void Server::Reset() {
   server_log->info("Server closing"); 
   guard_.reset();
   io_ctx_.stop();
+  server_log->info("Server close Successfully");
 }
 
 } // namespace proxy::server
