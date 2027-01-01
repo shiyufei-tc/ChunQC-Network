@@ -25,10 +25,14 @@ void Server::Run() {
 
     server_log->info("receive closing signal {}",sig);
     listener_.Stop();
+    guard_.reset();
 
   });
+
   listener_.Run();
   Start();
+
+  server_log->info("server closed");
 }
 
 void Server::Reset() {
